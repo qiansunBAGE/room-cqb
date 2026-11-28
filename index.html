@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ROOM CQB v1.4 — Babylon.js + Rapier 室内攻防 / 3v3 团队战 / 1v1 单挑 / 3v3 联机</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/hud.css">
+<!-- 本地入口专属的全屏基础样式：canvas 必须铺满，否则 Babylon 会按默认 300x150 渲染。
+     这段不能放进 hud.css，因为 Playground 版会内联注入 hud.css 到编辑器页面。 -->
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0d12; }
+  #renderCanvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="renderCanvas" tabindex="0"></canvas>
+
+<!-- 所有 HUD / 菜单 / 设置面板由 02-ui.js + 02b-settings.js 动态创建 -->
+<div id="cqb-ui"></div>
+
+<div id="cqb-boot">
+  <div class="boot-inner">
+    <h1>ROOM CQB</h1>
+    <p id="cqb-boot-msg">正在初始化 Babylon.js / Rapier WASM…</p>
+    <p class="boot-tip">点击「进入训练」开始 · 设置里可改键位 · B 商店 · O 设置</p>
+  </div>
+</div>
+
+<!-- 依赖全部本地化，断网也能跑（沿用 VR OI 的 vendor 方案） -->
+<script src="vendor/babylon.js"></script>
+<script src="vendor/babylonjs.loaders.min.js"></script>
+<!-- classic script 版 Rapier：file:// 直接打开也能离线跑，无需 CDN -->
+<script src="vendor/rapier.global.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/02-ui.js"></script>
+<script src="js/02b-settings.js"></script>
+<script src="js/02d-encyclopedia.js"></script>
+<script src="js/02e-minimap.js"></script>
+<script src="js/02f-audioviz.js"></script>
+<script src="js/02c-tdmhud.js"></script>
+<script src="js/03-map.js"></script>
+<script src="js/03b-factory.js"></script>
+<script src="js/03c-dock.js"></script>
+<script src="js/03d-nuketown.js"></script>
+<script src="js/04-player.js"></script>
+<script src="js/04b-viewmodel.js"></script>
+<script src="js/04c-scope.js"></script>
+<script src="js/05-combat.js"></script>
+<script src="js/09-net.js"></script>
+<script src="js/09b-net3v3.js"></script>
+<script src="js/05c-teamai.js"></script>
+<script src="js/05d-throwables.js"></script>
+<script src="js/06a-heroes.js"></script>
+<script src="js/06-skills.js"></script>
+<script src="js/07-economy.js"></script>
+<script src="js/07b-tdm.js"></script>
+<script src="js/07c-loadout.js"></script>
+<script src="js/08-main.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('renderCanvas');
+  function fatal(e) {
+    var el = document.getElementById('cqb-boot-msg');
+    if (el) { el.textContent = '初始化失败：' + (e && e.message ? e.message : e); el.className = 'err'; }
+    console.error(e);
+  }
+  try {
+    var engine = new BABYLON.Engine(canvas, true, { stencil: true, preserveDrawingBuffer: false });
+    CQB.boot(engine, canvas).then(function () {
+      var b = document.getElementById('cqb-boot');
+      if (b) b.classList.add('hidden');
+    }).catch(fatal);
+    window.addEventListener('resize', function () { engine.resize(); });
+  } catch (e) { fatal(e); }
+})();
+</script>
+</body>
+</html>

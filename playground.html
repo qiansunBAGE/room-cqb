@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ROOM CQB v1.4 — Playground 版本地验证</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d11}#renderCanvas{width:100%;height:100%;display:block;outline:none}#stage{position:relative;width:100%;height:100%}</style>
+</head>
+<body>
+<div id="stage"><canvas id="renderCanvas"></canvas></div>
+<script src="vendor/babylon.js"></script>
+<script src="vendor/babylonjs.loaders.min.js"></script>
+<script src="vendor/rapier.global.js"></script>
+<script src="playground.js"></script>
+<script>
+var canvas = document.getElementById('renderCanvas');
+var engine = new BABYLON.Engine(canvas, true, { stencil: true });
+var scene = createScene();
+engine.runRenderLoop(function () { scene.render(); });
+window.addEventListener('resize', function () { engine.resize(); });
+</script>
+</body>
+</html>
